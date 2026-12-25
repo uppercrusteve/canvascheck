@@ -1,0 +1,119 @@
+{
+  "nodes": [
+    {
+      "id": "question",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "width": 260,
+      "height": 120,
+      "text": "核心问题：画布为什么成了孤岛？",
+      "color": "4"
+    },
+    {
+      "id": "source",
+      "type": "file",
+      "x": 340,
+      "y": 0,
+      "width": 260,
+      "height": 120,
+      "file": "notes/literature.md",
+      "color": "#FF8800"
+    },
+    {
+      "id": "question",
+      "type": "text",
+      "x": 0,
+      "y": 200,
+      "width": 260,
+      "height": 120,
+      "text": "重复 id 的卡片"
+    },
+    {
+      "id": "spec-link",
+      "type": "link",
+      "x": 680,
+      "y": 0,
+      "width": 260,
+      "height": 120,
+      "url": "https://jsoncanvas.org/spec/1.0/",
+      "color": "coral"
+    },
+    {
+      "id": "negative",
+      "type": "text",
+      "width": 260,
+      "height": -40,
+      "text": "高度为负且缺少坐标"
+    },
+    {
+      "id": "lonely",
+      "type": "text",
+      "x": 680,
+      "y": 360,
+      "width": 260,
+      "height": 120,
+      "text": "没有任何连线的卡片"
+    },
+    {
+      "id": "loop",
+      "type": "text",
+      "x": 0,
+      "y": 400,
+      "width": 260,
+      "height": 100,
+      "text": "自环卡片"
+    },
+    {
+      "id": "zone",
+      "type": "group",
+      "x": -40,
+      "y": -40,
+      "width": 660,
+      "height": 420,
+      "label": "问题区",
+      "color": "6"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e-question-source",
+      "fromNode": "question",
+      "toNode": "source",
+      "fromSide": "right",
+      "toSide": "left",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "e-source-ghost",
+      "fromNode": "source",
+      "toNode": "ghost",
+      "fromSide": "bottom",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "e-question-source",
+      "fromNode": "question",
+      "toNode": "spec-link",
+      "fromSide": "diagonal",
+      "toEnd": "triangle"
+    },
+    {
+      "id": "e-source-loop",
+      "fromNode": "source",
+      "toNode": "loop"
+    },
+    {
+      "id": "e-loop-loop",
+      "fromNode": "loop",
+      "toNode": "loop"
+    },
+    {
+      "id": "e-loop-source",
+      "fromNode": "loop",
+      "toNode": "source",
+      "fromSide": "top",
+      "toSide": "bottom"
+    }
+  ]
+}

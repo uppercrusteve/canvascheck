@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "canvascheck"
+version = "0.1.0"
+description = "Read-only static structural lint for JSON Canvas (.canvas) files; an independent tool, not an official validator."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "uppercrusteve", email = "uppercrusteve@users.noreply.github.com" }]
+keywords = ["json-canvas", "obsidian", "canvas", "lint", "static-analysis", "knowledge-graph"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: OS Independent",
+]
+dependencies = []
+
+[project.scripts]
+canvascheck = "canvascheck.cli:main"
+
+[tool.setuptools]
+packages = ["canvascheck"]

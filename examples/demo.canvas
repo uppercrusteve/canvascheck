@@ -1,0 +1,103 @@
+{
+  "nodes": [
+    {
+      "id": "zone-reading",
+      "type": "group",
+      "x": -40,
+      "y": -40,
+      "width": 680,
+      "height": 460,
+      "label": "阅读区",
+      "color": "4"
+    },
+    {
+      "id": "thesis",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "width": 280,
+      "height": 140,
+      "text": "# 研究问题\n知识图谱画布为什么容易变成孤岛？",
+      "color": "#FF8800"
+    },
+    {
+      "id": "paper",
+      "type": "file",
+      "x": 360,
+      "y": 0,
+      "width": 240,
+      "height": 140,
+      "file": "notes/literature.md",
+      "color": "2"
+    },
+    {
+      "id": "spec",
+      "type": "link",
+      "x": 0,
+      "y": 220,
+      "width": 280,
+      "height": 120,
+      "url": "https://jsoncanvas.org/spec/1.0/",
+      "color": "6"
+    },
+    {
+      "id": "zone-synthesis",
+      "type": "group",
+      "x": 760,
+      "y": -40,
+      "width": 380,
+      "height": 460,
+      "label": "结论区",
+      "color": "#6C5CE7"
+    },
+    {
+      "id": "answer",
+      "type": "text",
+      "x": 800,
+      "y": 80,
+      "width": 300,
+      "height": 240,
+      "text": "## 结论\n- 先保证连线可解析\n- 再检查孤岛与环\n- 结构体检通过不等于排版好看",
+      "color": "#11223344"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e-thesis-paper",
+      "fromNode": "thesis",
+      "toNode": "paper",
+      "fromSide": "right",
+      "toSide": "left",
+      "fromEnd": "none",
+      "toEnd": "arrow",
+      "color": "4"
+    },
+    {
+      "id": "e-thesis-spec",
+      "fromNode": "thesis",
+      "toNode": "spec",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "fromEnd": "none",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "e-paper-answer",
+      "fromNode": "paper",
+      "toNode": "answer",
+      "fromSide": "right",
+      "toSide": "left",
+      "fromEnd": "none",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "e-spec-answer",
+      "fromNode": "spec",
+      "toNode": "answer",
+      "fromSide": "right",
+      "toSide": "left",
+      "fromEnd": "none",
+      "toEnd": "arrow"
+    }
+  ]
+}
