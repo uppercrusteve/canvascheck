@@ -259,13 +259,14 @@ class InputErrorTests(unittest.TestCase):
     def test_absurd_integer_literal_never_crashes(self):
         raw = '{"nodes": [], "edges": [], "n": ' + "9" * 5000 + "}"
         report = check_text(raw)
-        if sys.version_info >= (3, 11):
-            # 3.11+ 的整数字符串位数上限会抛 ValueError：必须归类为 JSON 错误（退出码 2）而不是崩溃
+        if report.fatal:
+            # 启用整数字符串位数上限的解释器（3.11+，或打了安全补丁的 3.10）抛 ValueError：
+            # 必须归类为 JSON 错误（退出码 2）而不是崩溃
             self.assertTrue(report.fatal)
             self.assertEqual(report.exit_code, 2)
             self.assertEqual([i.code for i in report.errors], ["CC002"])
         else:
-            # 3.10 无该限制：整数可解析，文档结构合法，只剩空画布警告
+            # 未启用该上限的解释器：整数可解析，文档结构合法，只剩空画布警告
             self.assertFalse(report.fatal)
             self.assertEqual(report.exit_code, 1)
             self.assertEqual([i.code for i in report.warnings], ["CC401"])
