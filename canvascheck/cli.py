@@ -1,4 +1,5 @@
 """命令行入口：读取 .canvas 文件或 stdin，输出中文报告或 JSON，并返回退出码。"""
+
 from __future__ import annotations
 
 import argparse
@@ -7,7 +8,9 @@ import sys
 from .core import check_bytes, check_path, input_error
 from .model import Report, __version__
 
-_EXIT_EPILOG = "退出码: 0 = 无错误/警告（允许提示）; 1 = 存在错误或警告; 2 = 输入/JSON 错误"
+_EXIT_EPILOG = (
+    "退出码: 0 = 无错误/警告（允许提示）; 1 = 存在错误或警告; 2 = 输入/JSON 错误"
+)
 
 
 def build_parser() -> argparse.ArgumentParser:

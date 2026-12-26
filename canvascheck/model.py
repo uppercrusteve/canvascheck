@@ -1,4 +1,5 @@
 """数据模型与规则目录（规则代码、级别的单一事实来源）。"""
+
 from __future__ import annotations
 
 import json

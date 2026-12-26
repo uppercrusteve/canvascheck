@@ -1,10 +1,13 @@
 """中文人读报告渲染（纯文本，不含 ANSI 颜色，适合重定向到文件或日志）。"""
+
 from __future__ import annotations
 
 from .model import Report, __version__
 
 _BANNER = "canvascheck {version} — JSON Canvas 静态结构体检（非官方校验器，只读，不打开 Obsidian）"
-_EXIT_LEGEND = "退出码: 0=无错误/警告（允许提示） · 1=存在错误或警告 · 2=输入或 JSON 无法解析"
+_EXIT_LEGEND = (
+    "退出码: 0=无错误/警告（允许提示） · 1=存在错误或警告 · 2=输入或 JSON 无法解析"
+)
 
 
 def format_report(report: Report) -> str:
@@ -18,7 +21,11 @@ def format_report(report: Report) -> str:
         lines.append("未发现任何问题。")
         lines.append("")
 
-    for title, items in (("错误", report.errors), ("警告", report.warnings), ("提示", report.info)):
+    for title, items in (
+        ("错误", report.errors),
+        ("警告", report.warnings),
+        ("提示", report.info),
+    ):
         if not items:
             continue
         lines.append(f"{title} ({len(items)})")
@@ -29,7 +36,9 @@ def format_report(report: Report) -> str:
 
     s = report.stats
     counts = " / ".join(f"{name} {count}" for name, count in s.counts.items())
-    lines.append(f"统计: 节点 {s.nodes}（{counts}） · 边 {s.edges} · 组 {s.groups} · 孤立节点 {s.orphans}")
+    lines.append(
+        f"统计: 节点 {s.nodes}（{counts}） · 边 {s.edges} · 组 {s.groups} · 孤立节点 {s.orphans}"
+    )
 
     if report.fatal:
         lines.append(f"结论: 输入错误 — 未完成体检 · 退出码 {report.exit_code}")

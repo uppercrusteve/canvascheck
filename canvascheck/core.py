@@ -1,4 +1,5 @@
 """JSON Canvas 文档的确定性静态检查（纯逻辑：不修改画布、不联网）。"""
+
 from __future__ import annotations
 
 import json
@@ -14,7 +15,9 @@ SIDES = ("top", "right", "bottom", "left")
 ENDS = ("none", "arrow")
 
 # 宽松接受 CSS 风格的 3/4/6/8 位十六进制颜色（规范示例为 6 位 #RRGGBB）
-_HEX_COLOR = re.compile(r"^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$")
+_HEX_COLOR = re.compile(
+    r"^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+)
 
 _MISSING = object()
 _MAX_SHOWN = 48
@@ -26,6 +29,7 @@ Adder = Callable[[str, str, str], None]
 # ---------------------------------------------------------------------------
 # 值的可读描述（只用于消息文本，绝不把原始值写入 JSON 输出）
 # ---------------------------------------------------------------------------
+
 
 def _q(value: str) -> str:
     """带引号、截断且转义控制字符的字符串，适合放进中文消息。"""
@@ -101,7 +105,9 @@ def _is_nonempty_str(value: Any) -> bool:
 
 
 def _valid_color(value: Any) -> bool:
-    return isinstance(value, str) and (value in COLOR_PRESETS or bool(_HEX_COLOR.match(value)))
+    return isinstance(value, str) and (
+        value in COLOR_PRESETS or bool(_HEX_COLOR.match(value))
+    )
 
 
 def _check_color(code: str, path: str, value: Any, add: Adder) -> None:
@@ -117,6 +123,7 @@ def _check_color(code: str, path: str, value: Any, add: Adder) -> None:
 # 主校验入口
 # ---------------------------------------------------------------------------
 
+
 def check_document(
     doc: Any, *, source: str = "<memory>", detect_cycles: bool = True
 ) -> Report:
@@ -129,19 +136,27 @@ def check_document(
     def add(code: str, path: str, message: str) -> None:
         severity = RULES[code][0]
         issue = Issue(code=code, severity=severity, path=path, message=message)
-        {"errors": errors, "warnings": warnings, "info": info}[_BUCKETS[severity]].append(issue)
+        {"errors": errors, "warnings": warnings, "info": info}[
+            _BUCKETS[severity]
+        ].append(issue)
 
     # ---- 顶层结构 ---------------------------------------------------------
     if not isinstance(doc, dict):
         add("CC101", "$", f"顶层必须是 JSON 对象（实际为 {_type_label(doc)}）")
-        return Report(source=source, errors=errors, warnings=warnings, info=info, stats=stats)
+        return Report(
+            source=source, errors=errors, warnings=warnings, info=info, stats=stats
+        )
 
     if "nodes" not in doc:
         add("CC104", "$", "缺少 nodes 字段，按空数组处理")
         nodes: list[Any] = []
         nodes_usable = True
     elif not isinstance(doc["nodes"], list):
-        add("CC102", "$.nodes", f"nodes 必须是数组（实际为 {_type_label(doc['nodes'])}）")
+        add(
+            "CC102",
+            "$.nodes",
+            f"nodes 必须是数组（实际为 {_type_label(doc['nodes'])}）",
+        )
         nodes = []
         nodes_usable = False
     else:
@@ -152,7 +167,11 @@ def check_document(
         add("CC105", "$", "缺少 edges 字段，按空数组处理")
         edges: list[Any] = []
     elif not isinstance(doc["edges"], list):
-        add("CC103", "$.edges", f"edges 必须是数组（实际为 {_type_label(doc['edges'])}）")
+        add(
+            "CC103",
+            "$.edges",
+            f"edges 必须是数组（实际为 {_type_label(doc['edges'])}）",
+        )
         edges = []
     else:
         edges = doc["edges"]
@@ -174,7 +193,11 @@ def check_document(
         else:
             nid = node["id"]
             if not _is_nonempty_str(nid):
-                add("CC202", f"{base}.id", f"节点 id 必须是非空字符串（实际为 {_value_desc(nid)}）")
+                add(
+                    "CC202",
+                    f"{base}.id",
+                    f"节点 id 必须是非空字符串（实际为 {_value_desc(nid)}）",
+                )
             elif nid in node_index:
                 add(
                     "CC203",
@@ -188,7 +211,11 @@ def check_document(
         # type
         ntype: str | None = None
         if "type" not in node:
-            add("CC204", f"{base}.type", "节点缺少 type 字段（应为 text、file、link 或 group）")
+            add(
+                "CC204",
+                f"{base}.type",
+                "节点缺少 type 字段（应为 text、file、link 或 group）",
+            )
         else:
             raw_type = node["type"]
             if not _is_nonempty_str(raw_type):
@@ -213,11 +240,19 @@ def check_document(
         if "x" not in node:
             add("CC214", f"{base}.x", "节点缺少 x，按 0 处理（宽松规则）")
         elif not _is_finite_number(node["x"]):
-            add("CC206", f"{base}.x", f"节点 x 必须是有限数值（实际为 {_value_desc(node['x'])}）")
+            add(
+                "CC206",
+                f"{base}.x",
+                f"节点 x 必须是有限数值（实际为 {_value_desc(node['x'])}）",
+            )
         if "y" not in node:
             add("CC215", f"{base}.y", "节点缺少 y，按 0 处理（宽松规则）")
         elif not _is_finite_number(node["y"]):
-            add("CC207", f"{base}.y", f"节点 y 必须是有限数值（实际为 {_value_desc(node['y'])}）")
+            add(
+                "CC207",
+                f"{base}.y",
+                f"节点 y 必须是有限数值（实际为 {_value_desc(node['y'])}）",
+            )
 
         # 尺寸 width / height（必填、有限、> 0）
         for dim, missing_code, invalid_code, nonpos_code in (
@@ -229,9 +264,17 @@ def check_document(
                 continue
             value = node[dim]
             if not _is_finite_number(value):
-                add(invalid_code, f"{base}.{dim}", f"节点 {dim} 必须是有限数值（实际为 {_value_desc(value)}）")
+                add(
+                    invalid_code,
+                    f"{base}.{dim}",
+                    f"节点 {dim} 必须是有限数值（实际为 {_value_desc(value)}）",
+                )
             elif value <= 0:
-                add(nonpos_code, f"{base}.{dim}", f"节点 {dim} 必须大于 0（实际为 {_fmt_number(value)}）")
+                add(
+                    nonpos_code,
+                    f"{base}.{dim}",
+                    f"节点 {dim} 必须大于 0（实际为 {_fmt_number(value)}）",
+                )
 
         # 颜色（节点）
         if "color" in node:
@@ -240,7 +283,9 @@ def check_document(
         # 类型专属字段
         if ntype == "text":
             if "text" not in node:
-                add("CC217", f"{base}.text", "text 类型节点缺少 text 字段（应为字符串）")
+                add(
+                    "CC217", f"{base}.text", "text 类型节点缺少 text 字段（应为字符串）"
+                )
             elif not isinstance(node["text"], str):
                 add(
                     "CC217",
@@ -249,7 +294,11 @@ def check_document(
                 )
         elif ntype == "file":
             if "file" not in node:
-                add("CC218", f"{base}.file", "file 类型节点缺少 file 字段（应为非空字符串）")
+                add(
+                    "CC218",
+                    f"{base}.file",
+                    "file 类型节点缺少 file 字段（应为非空字符串）",
+                )
             elif not _is_nonempty_str(node["file"]):
                 add(
                     "CC218",
@@ -258,7 +307,11 @@ def check_document(
                 )
         elif ntype == "link":
             if "url" not in node:
-                add("CC219", f"{base}.url", "link 类型节点缺少 url 字段（应为非空字符串）")
+                add(
+                    "CC219",
+                    f"{base}.url",
+                    "link 类型节点缺少 url 字段（应为非空字符串）",
+                )
             elif not _is_nonempty_str(node["url"]):
                 add(
                     "CC219",
@@ -274,7 +327,7 @@ def check_document(
                 )
 
     # ---- 边 ---------------------------------------------------------------
-    referenced: set[str] = set()          # 被任何边的合法端点字符串引用过的 id
+    referenced: set[str] = set()  # 被任何边的合法端点字符串引用过的 id
     adjacency: dict[str, list[str]] = {}  # 有向邻接表（仅用于环检测）
     seen_pairs: dict[tuple[str, str], int] = {}
     edge_index: dict[str, int] = {}
@@ -292,7 +345,11 @@ def check_document(
         else:
             raw_id = edge["id"]
             if not _is_nonempty_str(raw_id):
-                add("CC302", f"{base}.id", f"边 id 必须是非空字符串（实际为 {_value_desc(raw_id)}）")
+                add(
+                    "CC302",
+                    f"{base}.id",
+                    f"边 id 必须是非空字符串（实际为 {_value_desc(raw_id)}）",
+                )
             elif raw_id in edge_index:
                 add(
                     "CC303",
@@ -310,7 +367,11 @@ def check_document(
             ("toNode", "CC305", "CC307", "终点"),
         ):
             if key not in edge:
-                add(invalid_code, f"{base}.{key}", f"边缺少 {key} 字段（{label}节点 id，非空字符串）")
+                add(
+                    invalid_code,
+                    f"{base}.{key}",
+                    f"边缺少 {key} 字段（{label}节点 id，非空字符串）",
+                )
                 continue
             raw = edge[key]
             if not _is_nonempty_str(raw):
@@ -323,18 +384,26 @@ def check_document(
             endpoint[key] = raw
             referenced.add(raw)
             if raw not in node_index:
-                add(dangling_code, f"{base}.{key}", f"边的 {key} 指向未定义的节点 {_q(raw)}（悬空引用）")
+                add(
+                    dangling_code,
+                    f"{base}.{key}",
+                    f"边的 {key} 指向未定义的节点 {_q(raw)}（悬空引用）",
+                )
 
         # 连接方位与端点形状（大小写敏感）
         for key, code in (("fromSide", "CC308"), ("toSide", "CC309")):
-            if key in edge and (not isinstance(edge[key], str) or edge[key] not in SIDES):
+            if key in edge and (
+                not isinstance(edge[key], str) or edge[key] not in SIDES
+            ):
                 add(
                     code,
                     f"{base}.{key}",
                     f"边的 {key} 无效：{_value_desc(edge[key])}；必须是 top、right、bottom、left 之一",
                 )
         for key, code in (("fromEnd", "CC310"), ("toEnd", "CC311")):
-            if key in edge and (not isinstance(edge[key], str) or edge[key] not in ENDS):
+            if key in edge and (
+                not isinstance(edge[key], str) or edge[key] not in ENDS
+            ):
                 add(
                     code,
                     f"{base}.{key}",
@@ -392,14 +461,19 @@ def check_document(
             chain = " → ".join(_q(nid) for nid in cycle)
             add("CC403", "$.edges", f"检测到有向环（{len(cycle) - 1} 个节点）：{chain}")
 
-    return Report(source=source, errors=errors, warnings=warnings, info=info, stats=stats)
+    return Report(
+        source=source, errors=errors, warnings=warnings, info=info, stats=stats
+    )
 
 
 # ---------------------------------------------------------------------------
 # 环检测：迭代式三色 DFS（不递归，深图也不会触发 RecursionError）
 # ---------------------------------------------------------------------------
 
-def _find_cycles(order: list[str], adjacency: dict[str, list[str]]) -> Iterator[list[str]]:
+
+def _find_cycles(
+    order: list[str], adjacency: dict[str, list[str]]
+) -> Iterator[list[str]]:
     """按节点定义顺序、边出现顺序做确定性 DFS；遇到回边即报告一条环。
 
     自环不进入 adjacency，由 CC313（info）单独报告，不重复计入 CC403。
@@ -429,7 +503,7 @@ def _find_cycles(order: list[str], adjacency: dict[str, list[str]]) -> Iterator[
                 path.append(nxt)
                 stack.append(iter(adjacency.get(nxt, ())))
             elif state == 1:
-                ring = path[path.index(nxt):]
+                ring = path[path.index(nxt) :]
                 pivot = min(range(len(ring)), key=lambda k: position[ring[k]])
                 key = tuple(ring[pivot:] + ring[:pivot])
                 if key not in reported:
@@ -441,6 +515,7 @@ def _find_cycles(order: list[str], adjacency: dict[str, list[str]]) -> Iterator[
 # 输入层
 # ---------------------------------------------------------------------------
 
+
 def input_error(code: str, message: str, source: str = "<memory>") -> Report:
     """构造输入级致命错误报告（退出码 2）。code 只能是 RULES 中的 fatal 规则。"""
     severity, _title = RULES[code]
@@ -451,7 +526,9 @@ def input_error(code: str, message: str, source: str = "<memory>") -> Report:
     )
 
 
-def check_text(text: str | None, *, source: str = "<memory>", detect_cycles: bool = True) -> Report:
+def check_text(
+    text: str | None, *, source: str = "<memory>", detect_cycles: bool = True
+) -> Report:
     """解析并校验 JSON 文本。空文本/非法 JSON 返回 fatal 报告（退出码 2）。"""
     if text is None or not text.strip():
         return input_error("CC001", "输入为空：没有可解析的 JSON 内容", source)
@@ -474,12 +551,16 @@ def check_text(text: str | None, *, source: str = "<memory>", detect_cycles: boo
     return check_document(doc, source=source, detect_cycles=detect_cycles)
 
 
-def check_bytes(raw: bytes, *, source: str = "<stdin>", detect_cycles: bool = True) -> Report:
+def check_bytes(
+    raw: bytes, *, source: str = "<stdin>", detect_cycles: bool = True
+) -> Report:
     """按 UTF-8（容忍 BOM）解码字节后校验；解码失败返回 fatal 报告（退出码 2）。"""
     try:
         text = raw.decode("utf-8-sig")
     except UnicodeDecodeError as exc:
-        return input_error("CC001", f"输入不是有效的 UTF-8 文本（字节偏移 {exc.start}）", source)
+        return input_error(
+            "CC001", f"输入不是有效的 UTF-8 文本（字节偏移 {exc.start}）", source
+        )
     return check_text(text, source=source, detect_cycles=detect_cycles)
 
 
@@ -490,5 +571,7 @@ def check_path(path: str, *, detect_cycles: bool = True) -> Report:
             raw = fh.read()
     except OSError as exc:
         reason = exc.strerror or str(exc)
-        return input_error("CC001", f"无法读取文件 {_q(str(path))}：{reason}", str(path))
+        return input_error(
+            "CC001", f"无法读取文件 {_q(str(path))}：{reason}", str(path)
+        )
     return check_bytes(raw, source=str(path), detect_cycles=detect_cycles)

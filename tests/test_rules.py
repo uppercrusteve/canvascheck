@@ -1,11 +1,22 @@
 """规则级测试：结构、节点、类型专属字段、边与颜色。"""
+
 from __future__ import annotations
 
 import unittest
 
 from tests.helpers import (
-    assert_clean, bucket_codes, canvas, check_document, check_text, codes, edge, file_node,
-    group_node, link_node, strict_json, text_node,
+    assert_clean,
+    bucket_codes,
+    canvas,
+    check_document,
+    check_text,
+    codes,
+    edge,
+    file_node,
+    group_node,
+    link_node,
+    strict_json,
+    text_node,
 )
 
 
@@ -16,14 +27,52 @@ class ValidCanvasTests(unittest.TestCase):
                 group_node("g1", label="阅读区", color="4"),
                 text_node("t1", color="#FF8800", x=10, y=20, width=240, height=120),
                 file_node("f1", color="#abc", x=300, y=20, file="papers/method.md"),
-                link_node("l1", color="#11223344", x=600, y=20, url="https://jsoncanvas.org/spec/1.0/"),
+                link_node(
+                    "l1",
+                    color="#11223344",
+                    x=600,
+                    y=20,
+                    url="https://jsoncanvas.org/spec/1.0/",
+                ),
                 text_node("t2", color="6", x=300, y=220, text="总结"),
             ],
             edges=[
-                edge("e1", "t1", "f1", fromSide="right", toSide="left", fromEnd="none", toEnd="arrow"),
-                edge("e2", "t1", "l1", fromSide="bottom", toSide="left", fromEnd="none", toEnd="arrow"),
-                edge("e3", "f1", "t2", fromSide="bottom", toSide="top", fromEnd="none", toEnd="arrow"),
-                edge("e4", "l1", "t2", fromSide="bottom", toSide="top", fromEnd="none", toEnd="arrow"),
+                edge(
+                    "e1",
+                    "t1",
+                    "f1",
+                    fromSide="right",
+                    toSide="left",
+                    fromEnd="none",
+                    toEnd="arrow",
+                ),
+                edge(
+                    "e2",
+                    "t1",
+                    "l1",
+                    fromSide="bottom",
+                    toSide="left",
+                    fromEnd="none",
+                    toEnd="arrow",
+                ),
+                edge(
+                    "e3",
+                    "f1",
+                    "t2",
+                    fromSide="bottom",
+                    toSide="top",
+                    fromEnd="none",
+                    toEnd="arrow",
+                ),
+                edge(
+                    "e4",
+                    "l1",
+                    "t2",
+                    fromSide="bottom",
+                    toSide="top",
+                    fromEnd="none",
+                    toEnd="arrow",
+                ),
             ],
         )
         report = check_document(doc, source="valid.canvas")
@@ -44,7 +93,9 @@ class ValidCanvasTests(unittest.TestCase):
         b = {"id": "b", "type": "text", "width": 100, "height": 50, "text": "B"}
         report = check_document(canvas([a, b], [edge("e1", "a", "b")]))
         self.assertEqual(report.errors, [])
-        self.assertEqual(bucket_codes(report, "warnings"), ["CC214", "CC215", "CC214", "CC215"])
+        self.assertEqual(
+            bucket_codes(report, "warnings"), ["CC214", "CC215", "CC214", "CC215"]
+        )
         self.assertEqual(report.info, [])
         self.assertEqual(report.exit_code, 1)
         self.assertIn("按 0 处理", report.warnings[0].message)
@@ -66,16 +117,33 @@ class ValidCanvasTests(unittest.TestCase):
         self.assertEqual(report.stats.orphans, 0)
 
     def test_every_valid_color_form_is_accepted(self):
-        for color in ["#fff", "#abcd", "#FF8800", "#11223344", "1", "2", "3", "4", "5", "6"]:
+        for color in [
+            "#fff",
+            "#abcd",
+            "#FF8800",
+            "#11223344",
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+        ]:
             with self.subTest(color=color):
-                doc = canvas([text_node("a", color=color), text_node("b")], [edge("e", "a", "b")])
+                doc = canvas(
+                    [text_node("a", color=color), text_node("b")], [edge("e", "a", "b")]
+                )
                 report = check_document(doc)
                 assert_clean(self, report)
                 self.assertEqual(report.info, [])
 
     def test_fractional_positive_dimensions_accepted(self):
-        report = check_document(canvas([text_node("a", width=0.5, height=0.25), text_node("b")],
-                                       [edge("e", "a", "b")]))
+        report = check_document(
+            canvas(
+                [text_node("a", width=0.5, height=0.25), text_node("b")],
+                [edge("e", "a", "b")],
+            )
+        )
         assert_clean(self, report)
 
 
@@ -130,10 +198,14 @@ class StructureTests(unittest.TestCase):
 class NodeTests(unittest.TestCase):
     def test_node_entry_must_be_object(self):
         report = check_document(canvas([1, "x", None, []], []))
-        self.assertEqual(bucket_codes(report, "errors"), ["CC201", "CC201", "CC201", "CC201"])
+        self.assertEqual(
+            bucket_codes(report, "errors"), ["CC201", "CC201", "CC201", "CC201"]
+        )
         self.assertEqual(report.warnings, [])
-        self.assertEqual([i.path for i in report.errors],
-                         ["$.nodes[0]", "$.nodes[1]", "$.nodes[2]", "$.nodes[3]"])
+        self.assertEqual(
+            [i.path for i in report.errors],
+            ["$.nodes[0]", "$.nodes[1]", "$.nodes[2]", "$.nodes[3]"],
+        )
         self.assertEqual(report.exit_code, 1)
         self.assertEqual(report.stats.nodes, 4)
 
@@ -183,15 +255,26 @@ class NodeTests(unittest.TestCase):
         ]
         for node in cases:
             with self.subTest(type=node.get("type", "<missing>")):
-                report = check_document(canvas([node, text_node("b")], [edge("e1", "a", "b")]))
+                report = check_document(
+                    canvas([node, text_node("b")], [edge("e1", "a", "b")])
+                )
                 self.assertEqual(bucket_codes(report, "errors"), ["CC204"])
                 self.assertEqual(report.errors[0].path, "$.nodes[0].type")
                 self.assertEqual(report.warnings, [])
                 self.assertEqual(report.exit_code, 1)
 
     def test_unknown_type_is_info_only_and_forward_compatible(self):
-        unknown = {"id": "u", "type": "embed", "x": 0, "y": 0, "width": 320, "height": 180}
-        report = check_document(canvas([text_node("a"), unknown], [edge("e1", "a", "u")]))
+        unknown = {
+            "id": "u",
+            "type": "embed",
+            "x": 0,
+            "y": 0,
+            "width": 320,
+            "height": 180,
+        }
+        report = check_document(
+            canvas([text_node("a"), unknown], [edge("e1", "a", "u")])
+        )
         self.assertEqual(report.errors, [])
         self.assertEqual(report.warnings, [])
         self.assertEqual(bucket_codes(report, "info"), ["CC205"])
@@ -203,12 +286,15 @@ class NodeTests(unittest.TestCase):
         self.assertTrue(report.ok)
         self.assertEqual(report.stats.nodes, 2)
         self.assertEqual(
-            report.stats.counts, {"text": 1, "file": 0, "link": 0, "group": 0, "embed": 1}
+            report.stats.counts,
+            {"text": 1, "file": 0, "link": 0, "group": 0, "embed": 1},
         )
 
     def test_unknown_type_still_gets_generic_checks(self):
         unknown = {"id": "u", "type": "future-widget", "x": 0, "y": 0, "height": 10}
-        report = check_document(canvas([unknown, text_node("b")], [edge("e1", "u", "b")]))
+        report = check_document(
+            canvas([unknown, text_node("b")], [edge("e1", "u", "b")])
+        )
         self.assertEqual(bucket_codes(report, "errors"), ["CC208"])
         self.assertEqual(bucket_codes(report, "info"), ["CC205"])
         self.assertEqual(report.exit_code, 1)
@@ -235,13 +321,18 @@ class NodeTests(unittest.TestCase):
         doc = canvas([a, text_node("b")], [edge("e1", "a", "b")])
         report = check_document(doc)
         self.assertEqual(bucket_codes(report, "errors"), ["CC208", "CC209"])
-        self.assertEqual([i.path for i in report.errors], ["$.nodes[0].width", "$.nodes[0].height"])
+        self.assertEqual(
+            [i.path for i in report.errors], ["$.nodes[0].width", "$.nodes[0].height"]
+        )
         self.assertEqual(report.warnings, [])
         self.assertEqual(report.exit_code, 1)
 
     def test_width_height_wrong_type_is_error(self):
         doc = canvas(
-            [text_node("a", width="100", height=None), text_node("b", width=True, height=[1])],
+            [
+                text_node("a", width="100", height=None),
+                text_node("b", width=True, height=[1]),
+            ],
             [edge("e1", "a", "b")],
         )
         report = check_document(doc)
@@ -284,9 +375,22 @@ class NodeTests(unittest.TestCase):
         self.assertEqual(payload["summary"]["exitCode"], 1)
 
     def test_invalid_colors_warn(self):
-        for color in ["7", "0", "red", "#GGGGGG", "FF0000", "#12345", 5, None, "", True]:
+        for color in [
+            "7",
+            "0",
+            "red",
+            "#GGGGGG",
+            "FF0000",
+            "#12345",
+            5,
+            None,
+            "",
+            True,
+        ]:
             with self.subTest(color=color):
-                doc = canvas([text_node("a", color=color), text_node("b")], [edge("e", "a", "b")])
+                doc = canvas(
+                    [text_node("a", color=color), text_node("b")], [edge("e", "a", "b")]
+                )
                 report = check_document(doc)
                 self.assertEqual(report.errors, [])
                 self.assertEqual(bucket_codes(report, "warnings"), ["CC216"])
@@ -296,7 +400,12 @@ class NodeTests(unittest.TestCase):
 
     def test_text_node_requires_string_text(self):
         base = {"id": "a", "type": "text", "x": 0, "y": 0, "width": 10, "height": 10}
-        cases = [dict(base), dict(base, text=5), dict(base, text=None), dict(base, text=["a"])]
+        cases = [
+            dict(base),
+            dict(base, text=5),
+            dict(base, text=None),
+            dict(base, text=["a"]),
+        ]
         for node in cases:
             with self.subTest(text=node.get("text", "<missing>")):
                 doc = canvas([node, text_node("b")], [edge("e1", "a", "b")])
@@ -306,13 +415,20 @@ class NodeTests(unittest.TestCase):
                 self.assertEqual(report.warnings, [])
                 self.assertEqual(report.exit_code, 1)
         # 空字符串仍是字符串：允许作为占位卡片
-        clean = check_document(canvas([text_node("a", text=""), text_node("b")], [edge("e1", "a", "b")]))
+        clean = check_document(
+            canvas([text_node("a", text=""), text_node("b")], [edge("e1", "a", "b")])
+        )
         assert_clean(self, clean)
 
     def test_file_node_requires_nonempty_string_file(self):
         base = {"id": "a", "type": "file", "x": 0, "y": 0, "width": 10, "height": 10}
-        cases = [dict(base), dict(base, file=""), dict(base, file="   "), dict(base, file=7),
-                 dict(base, file=None)]
+        cases = [
+            dict(base),
+            dict(base, file=""),
+            dict(base, file="   "),
+            dict(base, file=7),
+            dict(base, file=None),
+        ]
         for node in cases:
             with self.subTest(file=node.get("file", "<missing>")):
                 doc = canvas([node, text_node("b")], [edge("e1", "a", "b")])
@@ -324,8 +440,13 @@ class NodeTests(unittest.TestCase):
 
     def test_link_node_requires_nonempty_string_url(self):
         base = {"id": "a", "type": "link", "x": 0, "y": 0, "width": 10, "height": 10}
-        cases = [dict(base), dict(base, url=""), dict(base, url="  "), dict(base, url=42),
-                 dict(base, url=None)]
+        cases = [
+            dict(base),
+            dict(base, url=""),
+            dict(base, url="  "),
+            dict(base, url=42),
+            dict(base, url=None),
+        ]
         for node in cases:
             with self.subTest(url=node.get("url", "<missing>")):
                 doc = canvas([node, text_node("b")], [edge("e1", "a", "b")])
@@ -339,7 +460,9 @@ class NodeTests(unittest.TestCase):
         no_label = group_node("g1")
         no_label.pop("label")
         assert_clean(self, check_document(canvas([no_label], [])))
-        assert_clean(self, check_document(canvas([group_node("g1", label="阅读区")], [])))
+        assert_clean(
+            self, check_document(canvas([group_node("g1", label="阅读区")], []))
+        )
         assert_clean(self, check_document(canvas([group_node("g1", label="")], [])))
         for bad in (5, None, True, ["x"]):
             with self.subTest(label=bad):
@@ -354,7 +477,9 @@ class EdgeFieldTests(unittest.TestCase):
     def test_edge_entry_must_be_object(self):
         report = check_document(canvas([group_node("g1")], [None, "e", 3]))
         self.assertEqual(bucket_codes(report, "errors"), ["CC301", "CC301", "CC301"])
-        self.assertEqual([i.path for i in report.errors], ["$.edges[0]", "$.edges[1]", "$.edges[2]"])
+        self.assertEqual(
+            [i.path for i in report.errors], ["$.edges[0]", "$.edges[1]", "$.edges[2]"]
+        )
         self.assertEqual(report.warnings, [])
         self.assertEqual(report.exit_code, 1)
 
@@ -403,7 +528,12 @@ class EdgeFieldTests(unittest.TestCase):
         )
         self.assertEqual(
             [i.path for i in report.errors],
-            ["$.edges[0].fromNode", "$.edges[1].toNode", "$.edges[2].fromNode", "$.edges[3].toNode"],
+            [
+                "$.edges[0].fromNode",
+                "$.edges[1].toNode",
+                "$.edges[2].fromNode",
+                "$.edges[3].toNode",
+            ],
         )
         # 端点字段本身无效时，不应再误报悬空引用
         self.assertNotIn("CC306", codes(report))
@@ -428,8 +558,13 @@ class EdgeFieldTests(unittest.TestCase):
 
     def test_invalid_side_and_end_values(self):
         bad = edge(
-            "e1", "a", "b",
-            fromSide="middle", toSide="TOP", fromEnd="diamond", toEnd=1,
+            "e1",
+            "a",
+            "b",
+            fromSide="middle",
+            toSide="TOP",
+            fromEnd="diamond",
+            toEnd=1,
         )
         report = check_document(canvas([text_node("a"), text_node("b")], [bad]))
         self.assertEqual(
@@ -437,28 +572,43 @@ class EdgeFieldTests(unittest.TestCase):
         )
         self.assertEqual(
             [i.path for i in report.errors],
-            ["$.edges[0].fromSide", "$.edges[0].toSide", "$.edges[0].fromEnd", "$.edges[0].toEnd"],
+            [
+                "$.edges[0].fromSide",
+                "$.edges[0].toSide",
+                "$.edges[0].fromEnd",
+                "$.edges[0].toEnd",
+            ],
         )
         self.assertEqual(report.warnings, [])
         self.assertEqual(report.info, [])
         self.assertEqual(report.exit_code, 1)
         for key, code in (("fromSide", "CC308"), ("toSide", "CC309")):
             with self.subTest(key=key):
-                rep = check_document(canvas([text_node("a"), text_node("b")],
-                                            [edge("e1", "a", "b", **{key: None})]))
+                rep = check_document(
+                    canvas(
+                        [text_node("a"), text_node("b")],
+                        [edge("e1", "a", "b", **{key: None})],
+                    )
+                )
                 self.assertEqual(bucket_codes(rep, "errors"), [code])
         for key, code in (("fromEnd", "CC310"), ("toEnd", "CC311")):
             with self.subTest(key=key):
-                rep = check_document(canvas([text_node("a"), text_node("b")],
-                                            [edge("e1", "a", "b", **{key: "ARROW"})]))
+                rep = check_document(
+                    canvas(
+                        [text_node("a"), text_node("b")],
+                        [edge("e1", "a", "b", **{key: "ARROW"})],
+                    )
+                )
                 self.assertEqual(bucket_codes(rep, "errors"), [code])
 
     def test_edge_color_uses_same_rule_as_node_color(self):
-        good = canvas([text_node("a"), text_node("b")],
-                      [edge("e1", "a", "b", color="#00FF00")])
+        good = canvas(
+            [text_node("a"), text_node("b")], [edge("e1", "a", "b", color="#00FF00")]
+        )
         assert_clean(self, check_document(good))
-        bad = canvas([text_node("a"), text_node("b")],
-                     [edge("e1", "a", "b", color="7")])
+        bad = canvas(
+            [text_node("a"), text_node("b")], [edge("e1", "a", "b", color="7")]
+        )
         report = check_document(bad)
         self.assertEqual(report.errors, [])
         self.assertEqual(bucket_codes(report, "warnings"), ["CC216"])
@@ -480,10 +630,12 @@ class EdgeFieldTests(unittest.TestCase):
         self.assertEqual(report.exit_code, 0)
         self.assertTrue(report.ok)
 
-        triples = check_document(canvas(
-            [text_node("a"), text_node("b")],
-            [edge("e1", "a", "b"), edge("e2", "a", "b"), edge("e3", "a", "b")],
-        ))
+        triples = check_document(
+            canvas(
+                [text_node("a"), text_node("b")],
+                [edge("e1", "a", "b"), edge("e2", "a", "b"), edge("e3", "a", "b")],
+            )
+        )
         self.assertEqual(bucket_codes(triples, "info"), ["CC312", "CC312"])
         self.assertEqual(triples.exit_code, 0)
 

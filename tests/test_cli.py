@@ -1,4 +1,5 @@
 """CLI 与输入层测试：文件/stdin、--json、退出码 0/1/2、BOM、Infinity、参数。"""
+
 from __future__ import annotations
 
 import json
@@ -10,7 +11,14 @@ import unittest
 from pathlib import Path
 
 from tests.helpers import (
-    ROOT, check_bytes, check_document, check_path, check_text, run_inproc, run_proc, strict_json,
+    ROOT,
+    check_bytes,
+    check_document,
+    check_path,
+    check_text,
+    run_inproc,
+    run_proc,
+    strict_json,
     text_node,
 )
 
@@ -26,7 +34,10 @@ class ExampleCliTests(unittest.TestCase):
         self.assertIn("canvascheck 0.1.0", out)
         self.assertIn("来源: examples/demo.canvas", out)
         self.assertIn("未发现任何问题。", out)
-        self.assertIn("统计: 节点 6（text 2 / file 1 / link 1 / group 2） · 边 4 · 组 2 · 孤立节点 0", out)
+        self.assertIn(
+            "统计: 节点 6（text 2 / file 1 / link 1 / group 2） · 边 4 · 组 2 · 孤立节点 0",
+            out,
+        )
         self.assertIn("结论: 通过 — 0 个错误, 0 个警告, 0 个提示 · 退出码 0", out)
         self.assertIn("非官方校验器", out)
 
@@ -53,7 +64,9 @@ class ExampleCliTests(unittest.TestCase):
         self.assertEqual(summary["groups"], 2)
         self.assertEqual(summary["orphans"], 0)
         self.assertEqual(summary["orphanIds"], [])
-        self.assertEqual(summary["counts"], {"text": 2, "file": 1, "link": 1, "group": 2})
+        self.assertEqual(
+            summary["counts"], {"text": 2, "file": 1, "link": 1, "group": 2}
+        )
 
     def test_broken_example_exits_1_with_all_three_levels(self):
         code, out, err = run_proc(["examples/broken.canvas"])
@@ -66,7 +79,10 @@ class ExampleCliTests(unittest.TestCase):
         self.assertIn("[CC403] $.edges", out)
         self.assertIn("[CC313] $.edges[4]", out)
         self.assertIn("结论: 未通过 — 6 个错误, 6 个警告, 1 个提示 · 退出码 1", out)
-        self.assertIn("统计: 节点 8（text 5 / file 1 / link 1 / group 1） · 边 6 · 组 1 · 孤立节点 2", out)
+        self.assertIn(
+            "统计: 节点 8（text 5 / file 1 / link 1 / group 1） · 边 6 · 组 1 · 孤立节点 2",
+            out,
+        )
 
     def test_broken_example_json_matches_text_counts(self):
         code, out, err = run_proc(["examples/broken.canvas", "--json"])
@@ -125,9 +141,19 @@ class StdinAndJsonTests(unittest.TestCase):
                     self.assertIn("结论: 通过", out)
 
     def test_stdin_with_issues_exits_1_via_json(self):
-        node = {"id": "a", "type": "text", "x": 0, "y": 0, "width": 10, "height": 10, "text": "x"}
+        node = {
+            "id": "a",
+            "type": "text",
+            "x": 0,
+            "y": 0,
+            "width": 10,
+            "height": 10,
+            "text": "x",
+        }
         broken = {"nodes": [node], "edges": []}
-        code, out, err = run_proc(["--json"], stdin_bytes=json.dumps(broken).encode("utf-8"))
+        code, out, err = run_proc(
+            ["--json"], stdin_bytes=json.dumps(broken).encode("utf-8")
+        )
         self.assertEqual(code, 1, msg=err)
         data = strict_json(out)
         self.assertEqual([i["rule"] for i in data["warnings"]], ["CC402"])
@@ -156,7 +182,9 @@ class StdinAndJsonTests(unittest.TestCase):
         code, out, err = run_proc(["--json"], stdin_bytes=raw)
         self.assertEqual(code, 1, msg=err)
         data = strict_json(out)
-        self.assertEqual([i["rule"] for i in data["errors"]], ["CC206", "CC207", "CC210"])
+        self.assertEqual(
+            [i["rule"] for i in data["errors"]], ["CC206", "CC207", "CC210"]
+        )
         self.assertEqual(data["summary"]["exitCode"], 1)
         self.assertEqual(data["summary"]["warnings"], 0)
         code_txt, out_txt, err_txt = run_proc([], stdin_bytes=raw)
@@ -167,9 +195,33 @@ class StdinAndJsonTests(unittest.TestCase):
     def test_no_cycles_flag_toggles_cc403(self):
         doc = {
             "nodes": [
-                {"id": "a", "type": "text", "x": 0, "y": 0, "width": 10, "height": 10, "text": "a"},
-                {"id": "b", "type": "text", "x": 0, "y": 0, "width": 10, "height": 10, "text": "b"},
-                {"id": "c", "type": "text", "x": 0, "y": 0, "width": 10, "height": 10, "text": "c"},
+                {
+                    "id": "a",
+                    "type": "text",
+                    "x": 0,
+                    "y": 0,
+                    "width": 10,
+                    "height": 10,
+                    "text": "a",
+                },
+                {
+                    "id": "b",
+                    "type": "text",
+                    "x": 0,
+                    "y": 0,
+                    "width": 10,
+                    "height": 10,
+                    "text": "b",
+                },
+                {
+                    "id": "c",
+                    "type": "text",
+                    "x": 0,
+                    "y": 0,
+                    "width": 10,
+                    "height": 10,
+                    "text": "c",
+                },
             ],
             "edges": [
                 {"id": "e1", "fromNode": "a", "toNode": "b"},
@@ -235,7 +287,9 @@ class InputErrorTests(unittest.TestCase):
         self.assertEqual(out, "")
         self.assertIn("输入错误 [CC001]", err)
         self.assertIn("无法读取文件", err)
-        code, out, _ = run_proc(["--json", "definitely-missing-canvascheck-file.canvas"])
+        code, out, _ = run_proc(
+            ["--json", "definitely-missing-canvascheck-file.canvas"]
+        )
         self.assertEqual(code, 2)
         payload = strict_json(out)
         self.assertEqual(payload["errors"][0]["rule"], "CC001")
@@ -271,7 +325,9 @@ class InputErrorTests(unittest.TestCase):
             self.assertEqual(report.exit_code, 1)
             self.assertEqual([i.code for i in report.warnings], ["CC401"])
         # 直接调用库 API 传入极端大整数：消息格式化也不能崩溃
-        huge = check_document({"nodes": [text_node("a", width=-(10 ** 5000))], "edges": []})
+        huge = check_document(
+            {"nodes": [text_node("a", width=-(10**5000))], "edges": []}
+        )
         self.assertEqual([i.code for i in huge.errors], ["CC212"])
         self.assertIn("<超大整数>", huge.errors[0].message)
         self.assertEqual([i.code for i in huge.warnings], ["CC402"])
@@ -310,7 +366,10 @@ class InputErrorTests(unittest.TestCase):
         env.pop("PYTHONLEGACYWINDOWSSTDIO", None)
         completed = subprocess.run(
             [sys.executable, "-m", "canvascheck", "examples/demo.canvas"],
-            capture_output=True, cwd=str(ROOT), env=env, timeout=120,
+            capture_output=True,
+            cwd=str(ROOT),
+            env=env,
+            timeout=120,
         )
         self.assertEqual(completed.returncode, 0, msg=completed.stderr)
         text = completed.stdout.decode("utf-8")

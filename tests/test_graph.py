@@ -1,10 +1,18 @@
 """图级规则测试：空画布、孤立节点、有向环（DFS）、统计口径。"""
+
 from __future__ import annotations
 
 import unittest
 
 from tests.helpers import (
-    assert_clean, bucket_codes, canvas, check_document, codes, edge, group_node, text_node,
+    assert_clean,
+    bucket_codes,
+    canvas,
+    check_document,
+    codes,
+    edge,
+    group_node,
+    text_node,
 )
 
 
@@ -22,7 +30,9 @@ class OrphanAndEmptyTests(unittest.TestCase):
         self.assertEqual(report.stats.groups, 0)
         self.assertEqual(report.stats.orphans, 0)
         self.assertEqual(report.stats.orphan_ids, [])
-        self.assertEqual(report.stats.counts, {"text": 0, "file": 0, "link": 0, "group": 0})
+        self.assertEqual(
+            report.stats.counts, {"text": 0, "file": 0, "link": 0, "group": 0}
+        )
 
     def test_group_nodes_are_containers_not_orphans(self):
         report = check_document(canvas([group_node("g1"), group_node("g2")], []))
@@ -48,7 +58,9 @@ class OrphanAndEmptyTests(unittest.TestCase):
         self.assertEqual(report.errors, [])
         self.assertEqual(bucket_codes(report, "warnings"), ["CC402", "CC402"])
         self.assertEqual(bucket_codes(report, "info"), ["CC205"])
-        self.assertEqual([i.path for i in report.warnings], ["$.nodes[2]", "$.nodes[4]"])
+        self.assertEqual(
+            [i.path for i in report.warnings], ["$.nodes[2]", "$.nodes[4]"]
+        )
         self.assertIn('"c"', report.warnings[0].message)
         self.assertIn('"u"', report.warnings[1].message)
         self.assertEqual(report.stats.orphans, 2)
@@ -89,7 +101,12 @@ class CycleTests(unittest.TestCase):
     def test_cycle_detected_by_dfs_as_warning(self):
         doc = canvas(
             [text_node("a"), text_node("b"), text_node("c"), text_node("d")],
-            [edge("e1", "a", "b"), edge("e2", "b", "c"), edge("e3", "c", "a"), edge("e4", "d", "a")],
+            [
+                edge("e1", "a", "b"),
+                edge("e2", "b", "c"),
+                edge("e3", "c", "a"),
+                edge("e4", "d", "a"),
+            ],
         )
         report = check_document(doc)
         self.assertEqual(report.errors, [])
@@ -108,7 +125,12 @@ class CycleTests(unittest.TestCase):
     def test_cycle_detection_can_be_disabled(self):
         doc = canvas(
             [text_node("a"), text_node("b"), text_node("c"), text_node("d")],
-            [edge("e1", "a", "b"), edge("e2", "b", "c"), edge("e3", "c", "a"), edge("e4", "d", "a")],
+            [
+                edge("e1", "a", "b"),
+                edge("e2", "b", "c"),
+                edge("e3", "c", "a"),
+                edge("e4", "d", "a"),
+            ],
         )
         report = check_document(doc, detect_cycles=False)
         assert_clean(self, report)
@@ -129,7 +151,12 @@ class CycleTests(unittest.TestCase):
     def test_multiple_distinct_cycles_are_reported(self):
         doc = canvas(
             [text_node("a"), text_node("b"), text_node("c")],
-            [edge("e1", "a", "b"), edge("e2", "b", "a"), edge("e3", "b", "c"), edge("e4", "c", "b")],
+            [
+                edge("e1", "a", "b"),
+                edge("e2", "b", "a"),
+                edge("e3", "b", "c"),
+                edge("e4", "c", "b"),
+            ],
         )
         report = check_document(doc)
         self.assertEqual(report.errors, [])
